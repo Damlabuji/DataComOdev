@@ -18,7 +18,7 @@ def run_sender():
     print("-" * 40)
 
     while True:
-        # 1. Kullanıcıdan Text Al [cite: 10]
+        # 1. Kullanıcıdan Text Al
         text = input("\nEnter text to send (or 'exit'): ")
         if text.lower() == 'exit': break
 
@@ -27,7 +27,7 @@ def run_sender():
         print("2. 2D Parity")
         print("3. CRC-16")
         print("4. Checksum (Internet)")
-        print("5. Hamming Code")  # Yeni seçenek [cite: 7, 25]
+        print("5. Hamming Code")  # Yeni seçenek
 
         choice = input("Selection (1-5): ")
 
@@ -43,11 +43,11 @@ def run_sender():
         elif choice == '4':
             method_name = "CHECKSUM"
             control_info = ErrorDetector.calculate_checksum(text)
-        elif choice == '5':  # Hamming Blok İşlemi [cite: 26]
+        elif choice == '5':  # Hamming Blok İşlemi
             method_name = "HAMMING"
             control_info = ErrorDetector.calculate_hamming(text)
 
-        # 3. Paketi Oluştur: DATA|METHOD|CONTROL [cite: 29]
+        # 3. Paketi Oluştur: DATA|METHOD|CONTROL
         packet = f"{text}|{method_name}|{control_info}"
 
         client_socket.send(packet.encode('utf-8'))

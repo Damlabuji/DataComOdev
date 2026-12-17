@@ -24,7 +24,7 @@ def run_receiver():
             packet = packet_bytes.decode('utf-8')
 
             try:
-                # [cite_start]Paketi parçalara ayırma [cite: 57, 58]
+                # Paketi parçalara ayırma
                 parts = packet.split('|')
                 if len(parts) < 3:
                     raise ValueError("Packet missing control info")
@@ -37,7 +37,7 @@ def run_receiver():
                 print(f"[ERROR] Malformed packet received: {packet}")
                 continue
 
-            # [cite_start]Yeniden kontrol bilgisi üretme [cite: 59, 60, 61, 62, 64]
+            # Yeniden kontrol bilgisi üretme
             control_calc = "ERROR"
 
             if method == "PARITY":
@@ -54,7 +54,7 @@ def run_receiver():
                 print(f"[!] Unknown method received: {method}")
                 control_calc = "UNKNOWN"
 
-            # [cite_start]Karşılaştırma ve Sonuç Yazdırma [cite: 65, 67, 72, 73]
+            # Karşılaştırma ve Sonuç Yazdırma
             status = "DATA CORRECT" if control_calc == control_rx else "DATA CORRUPTED"
 
             print(f"Received Data: {data_rx}")

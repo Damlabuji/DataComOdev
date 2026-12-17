@@ -6,12 +6,12 @@ import struct
 class ErrorDetector:
     """
     Ödevde istenen Parity, 2D Parity, CRC, Hamming ve Checksum
-    yöntemlerini uygulayan sınıftır[cite: 12].
+    yöntemlerini uygulayan sınıftır.
     """
 
     @staticmethod
     def calculate_parity(data, mode='even'):
-        # ASCII değerlerinin binary karşılığındaki 1'leri sayar [cite: 14]
+        # ASCII değerlerinin binary karşılığındaki 1'leri sayar
         count = bin(int(binascii.hexlify(data.encode()), 16)).count('1')
         if mode == 'even':
             return '1' if count % 2 != 0 else '0'
@@ -20,7 +20,7 @@ class ErrorDetector:
 
     @staticmethod
     def calculate_2d_parity(text):
-        # Metni matrise (örneğin 8 genişliğinde bloklara) böler [cite: 18]
+        # Metni matrise (örneğin 8 genişliğinde bloklara) böler
         # Basitlik için her karakteri 8 bitlik bir satır gibi düşünüp
         # satır ve sütun parity'lerini hesaplayalım.
         binary_rows = [format(ord(c), '08b') for c in text]
@@ -39,11 +39,11 @@ class ErrorDetector:
 
     @staticmethod
     def calculate_crc(text, method='CRC32'):
-        # Python'un yerleşik binascii kütüphanesi ile polinom bölme işlemi [cite: 23]
+        # Python'un yerleşik binascii kütüphanesi ile polinom bölme işlemi
         data = text.encode()
         if method == 'CRC32':
             crc = binascii.crc32(data) & 0xffffffff
-            return f"{crc:08X}"  # Hex formatında döndür [cite: 24]
+            return f"{crc:08X}"  # Hex formatında döndür
         elif method == 'CRC16':
             # Basit bir CRC-16/CCITT implementasyonu
             crc = 0xFFFF
@@ -59,7 +59,7 @@ class ErrorDetector:
 
     @staticmethod
     def calculate_checksum(text):
-        # Internet Checksum (IP stili) [cite: 27]
+        # Internet Checksum (IP stili)
         # 16-bit blokları topla
         if len(text) % 2 == 1:
             text += "\0"  # Padding
@@ -99,14 +99,14 @@ class ErrorDetector:
                 hamming_res += get_hamming_7_4(block)
 
         # Sonucun çok uzun olmaması için ilk 16 bitlik kısmın Hex özetini döndür
-        # Bu değer, alıcı tarafta doğrulama için kullanılacak 'Control Information' olur [cite: 29]
+        # Bu değer, alıcı tarafta doğrulama için kullanılacak 'Control Information' olur
         checksum_val = int(hamming_res[:16], 2) if hamming_res else 0
         return f"{checksum_val:04X}"
 
 
 class DataCorruptor:
     """
-    Server tarafında veriyi bozan yöntemler[cite: 34].
+    Server tarafında veriyi bozan yöntemler.
     """
 
     @staticmethod
@@ -114,7 +114,7 @@ class DataCorruptor:
         if not text: return text
         arr = list(text)
 
-        # 1. Bit Flip [cite: 36]
+        # 1. Bit Flip
         if method_id == 1:
             idx = random.randint(0, len(arr) - 1)
             char_code = ord(arr[idx])
@@ -122,34 +122,34 @@ class DataCorruptor:
             arr[idx] = chr(char_code ^ bit_to_flip)
             print(f"[LOG] Bit Flip at index {idx}")
 
-        # 2. Character Substitution [cite: 38]
+        # 2. Character Substitution
         elif method_id == 2:
             idx = random.randint(0, len(arr) - 1)
             arr[idx] = chr(random.randint(65, 90))  # Random A-Z
             print(f"[LOG] Char Substitution at index {idx}")
 
-        # 3. Character Deletion [cite: 40]
+        # 3. Character Deletion
         elif method_id == 3:
             if len(arr) > 1:
                 idx = random.randint(0, len(arr) - 1)
                 print(f"[LOG] Deleted char '{arr[idx]}' at index {idx}")
                 del arr[idx]
 
-        # 4. Insertion [cite: 43]
+        # 4. Insertion
         elif method_id == 4:
             idx = random.randint(0, len(arr))
             char = chr(random.randint(65, 90))
             arr.insert(idx, char)
             print(f"[LOG] Inserted '{char}' at index {idx}")
 
-        # 5. Swapping [cite: 46]
+        # 5. Swapping
         elif method_id == 5:
             if len(arr) > 1:
                 idx = random.randint(0, len(arr) - 2)
                 arr[idx], arr[idx + 1] = arr[idx + 1], arr[idx]
                 print(f"[LOG] Swapped index {idx} and {idx + 1}")
 
-        # 7. Burst Error [cite: 51]
+        # 7. Burst Error
         elif method_id == 7:
             if len(arr) > 3:
                 start = random.randint(0, len(arr) - 3)

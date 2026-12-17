@@ -1,95 +1,60 @@
-VERI HABERLESMESI ODEVI – HATA TESPIT YONTEMLERI SIMULASYONU
+# Error Detection over a Noisy Channel
 
-Bu proje Veri Haberlesmesi (Data Communications) dersi kapsaminda hazirlanmis bir odevdir. Projenin amaci, veri iletimi sirasinda olusabilecek hatalari ve bu hatalarin farkli hata tespit yontemleri kullanilarak nasil algilandigini uygulamali olarak gostermektir.
+A client–server simulation that shows how classic error-detection codes catch (or miss) transmission errors. A **sender** computes control information, a **server** acts as a noisy channel and deliberately corrupts the data, and a **receiver** recomputes the check and reports whether the corruption was detected.
 
-Proje Python dili ile gelistirilmistir ve istemci–sunucu (client–server) mimarisi kullanilmistir. Gercek bir ag iletisimine benzer sekilde, gonderilen verinin bir kanal uzerinden gecerek aliciya ulasmasi saglanmistir.
+Built in Python with raw TCP sockets, as a Data Communications course project.
 
-SISTEM MIMARISI
-Sistem uc ana bilesenden olusmaktadir:
+```
+Sender  ──►  Server (noisy channel)  ──►  Receiver
+```
 
-Gonderici (Sender) -> Sunucu (Kanal) -> Alici (Receiver)
+## Error-detection methods
 
-Bu yapi, derslerde anlatilan gurultulu kanal kavramini temsil etmektedir.
+| Method | Implementation |
+|---|---|
+| Even parity bit | Counts set bits across the payload |
+| 2D parity | Row and column parity over an 8-bit character matrix |
+| CRC-16 | CRC-16/CCITT (poly `0x1021`, init `0xFFFF`), bit-by-bit |
+| Internet checksum | 16-bit one's-complement sum (IP style) |
+| Hamming (7,4) | Per-nibble parity bits used as control information |
 
-GONDERICI (sender.py)
-Gonderici tarafi kullanici ile etkilesimlidir.
+## Corruption types injected by the channel
 
-Gorevleri:
+Bit flip · character substitution · character deletion · character insertion · character swapping · burst error
 
-* Kullanicidan metin verisini almak
-* Kullanicinin sectigi hata tespit yontemine gore kontrol bilgisi uretmek
-* Veriyi "VERI | YONTEM | KONTROL_BILGISI" formatinda sunucuya gondermek
+## Packet format
 
-Desteklenen hata tespit yontemleri:
+```
+DATA|METHOD|CONTROL_INFO
+```
 
-* Cift Parite Biti (Even Parity)
-* Iki Boyutlu Parite (2D Parity)
-* CRC-16
-* Internet Checksum
+The receiver parses the packet, recomputes the control information with the same method and prints `DATA CORRECT` or `DATA CORRUPTED`.
 
-SUNUCU (server.py)
-Sunucu, sistemde iletisim kanali gorevini ustlenmektedir.
+## Running
 
-Gorevleri:
+Run each component in its own terminal, in this order:
 
-* Once aliciyi, ardindan gondericiyi baglamak
-* Gondericiden gelen veriyi almak
-* Veri uzerinde bilinclı olarak hata olusturmak
-* Bozulmus veriyi aliciya iletmek
+```bash
+python server.py     # channel – waits for receiver, then sender
+python receiver.py
+python sender.py     # type a message and pick a method
+```
 
-Uygulanan hata turleri:
+## Screenshots
 
-* Bit degistirme (bit flip)
-* Karakter degistirme
-* Karakter silme
-* Karakter ekleme
-* Karakterlerin yerini degistirme
-* Burst error (ardisik hata)
+| Sender | Server | Receiver |
+|---|---|---|
+| ![sender](screenshots/sender.png) | ![server](screenshots/server.png) | ![receiver](screenshots/receiver.png) |
 
-ALICI (receiver.py)
-Alici tarafi, iletilen verinin dogrulugunu kontrol eder.
+## Project structure
 
-Gorevleri:
+```
+protocol_utils.py   ErrorDetector (check codes) and DataCorruptor (channel errors)
+sender.py           builds and sends packets
+server.py           relays packets and injects errors
+receiver.py         verifies packets
+```
 
-* Sunucudan gelen paketi almak
-* Paketi guvenli sekilde ayristirmak
-* Secilen yonteme gore kontrol bilgisini yeniden hesaplamak
-* Gelen kontrol bilgisi ile hesaplanan degeri karsilastirmak
+## Authors
 
-Sonuclar:
-
-* DATA CORRECT: Veri dogru, hata tespit edilmedi
-* DATA CORRUPTED: Veri bozulmus, hata tespit edildi
-
-YARDIMCI MODUL (protocol_utils.py)
-Bu dosya hata tespit ve hata olusturma islemlerini icermektedir.
-
-ErrorDetector sinifi:
-
-* Parite biti hesaplama
-* Iki boyutlu parite
-* CRC-16
-* Internet checksum
-* Basitlestirilmis hamming (ornek amacli)
-
-DataCorruptor sinifi:
-
-* Sunucu tarafinda veriyi bozan hata turlerini icerir
-
-PROJENIN CALISTIRILMASI
-Dosyalar farkli terminallerde asagidaki sirayla calistirilmalidir:
-
-1. python server.py
-2. python receiver.py
-3. python sender.py
-
-Gonderici tarafindan metin girilip yontem secildiginde, sonuclar alici ekraninda goruntulenir.
-
-PROJENIN AMACI
-Bu proje ile veri haberlesmesinde hata kavrami pekistirilmis, farkli hata tespit yontemlerinin etkinligi gozlemlenmis ve teorik bilgilerin pratikte uygulanmasi saglanmistir.
-
-HAZIRLAYANLAR
-Yiğit Başoğlu
-Şevval Ateş
-
-Bilgisayar Muhendisligi Bolumu
+Yiğit Başoğlu · Şevval Ateş
